@@ -1,0 +1,7 @@
+/target
+.env
+*.pem
+*.key
+*.enc
+/rust-mail-mcp/
+bearer

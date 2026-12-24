@@ -1,0 +1,51 @@
+name: Rust checks
+
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: "31 5 * * 1"
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    strategy:
+      matrix:
+        flags: ["", "--features jwt"]
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Install build and test prerequisites
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake build-essential openssl util-linux jq
+          rustup toolchain install stable --profile minimal --component rustfmt,clippy
+          rustc --version
+      - run: cargo fmt --all -- --check
+      - run: cargo clippy --workspace --all-targets --locked ${{ matrix.flags }} -- -D warnings
+      - run: cargo test --workspace --locked ${{ matrix.flags }}
+      - run: cargo test --release --workspace --locked ${{ matrix.flags }}
+      # Test builds enable additional SDK features through dev-dependencies.
+      # Relink the shipping binary before running the same client suite.
+      - name: Exercise the production executable
+        shell: bash
+        run: |
+          harness=$(cargo test --release --locked ${{ matrix.flags }} --test transport --no-run --message-format=json |
+            jq -er 'select(.reason == "compiler-artifact" and .target.name == "transport" and .executable != null) | .executable')
+          cargo build --release --locked ${{ matrix.flags }}
+          "$harness"
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install stable --profile minimal
+      - run: cargo install cargo-audit --version 0.23.0 --locked
+      - run: cargo audit

@@ -1,0 +1,348 @@
+{
+  "imap_list_accounts": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {}
+  },
+  "imap_search_emails": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "accountId": {"type": "string"},
+      "accountName": {"type": "string"},
+      "folder": {"default": "INBOX", "type": "string"},
+      "searchAllFolders": {"default": false, "type": "boolean"},
+      "includeTrash": {"default": false, "type": "boolean"},
+      "includeSpam": {"default": false, "type": "boolean"},
+      "includeDrafts": {"default": false, "type": "boolean"},
+      "from": {"type": "string"},
+      "to": {"type": "string"},
+      "subject": {"type": "string"},
+      "body": {"type": "string"},
+      "since": {"type": "string"},
+      "before": {"type": "string"},
+      "seen": {"type": "boolean"},
+      "flagged": {"type": "boolean"},
+      "messageId": {"type": "string"},
+      "keywords": {"type": "array", "items": {"type": "string"}, "maxItems": 64},
+      "unKeywords": {"type": "array", "items": {"type": "string"}, "maxItems": 256},
+      "largerThan": {"type": "integer", "format": "uint32", "minimum": 0},
+      "smallerThan": {"type": "integer", "format": "uint32", "minimum": 0},
+      "answered": {"type": "boolean"},
+      "draft": {"type": "boolean"},
+      "deleted": {"type": "boolean"},
+      "cc": {"type": "string"},
+      "bcc": {"type": "string"},
+      "text": {"type": "string"},
+      "sentSince": {"type": "string"},
+      "sentBefore": {"type": "string"},
+      "header": {
+        "type": "object", "additionalProperties": false, "required": ["name", "value"],
+        "properties": {"name": {"type": "string"}, "value": {"type": "string"}}
+      },
+      "uidRange": {
+        "type": "object", "additionalProperties": false, "required": ["start", "end"],
+        "properties": {
+          "start": {"type": "integer", "format": "uint32", "minimum": 1},
+          "end": {"type": "integer", "format": "uint32", "minimum": 1}
+        }
+      },
+      "anyOf": {
+        "type": "array", "minItems": 1, "maxItems": 16,
+        "items": {
+          "type": "object", "additionalProperties": false,
+          "properties": {
+            "from": {"type": "string"}, "to": {"type": "string"}, "subject": {"type": "string"},
+            "seen": {"type": "boolean"}, "flagged": {"type": "boolean"}
+          }
+        }
+      },
+      "exclude": {
+        "type": "object", "additionalProperties": false,
+        "properties": {
+          "from": {"type": "string"}, "to": {"type": "string"}, "subject": {"type": "string"},
+          "seen": {"type": "boolean"}, "flagged": {"type": "boolean"}
+        }
+      },
+      "includeSize": {"default": false, "type": "boolean"},
+      "includeAttachments": {"type": "string", "enum": ["metadata"]},
+      "includePreview": {"default": false, "type": "boolean"},
+      "previewMaxLength": {"type": "integer", "exclusiveMinimum": 0, "maximum": 1000},
+      "countOnly": {"default": false, "type": "boolean"},
+      "orderBy": {"type": "string", "enum": ["uid", "arrival", "date", "size", "from", "to", "cc", "subject"]},
+      "direction": {"type": "string", "enum": ["asc", "desc"]},
+      "cursor": {"type": "string", "minLength": 1, "maxLength": 32768},
+      "latest": {"default": false, "type": "boolean"},
+      "limit": {"type": "integer", "exclusiveMinimum": 0, "maximum": 1000},
+      "includeBody": {"default": false, "type": "boolean"},
+      "bodyFormat": {"default": "markdown", "type": "string", "enum": ["markdown", "text", "html", "auto"]},
+      "bodyMaxLength": {"default": 10000, "type": "integer", "minimum": 0, "maximum": 1000000}
+    }
+  },
+  "imap_get_email": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "required": ["uid"],
+    "additionalProperties": false,
+    "properties": {
+      "accountId": {"type": "string"},
+      "accountName": {"type": "string"},
+      "folder": {"default": "INBOX", "type": "string"},
+      "uid": {"type": "integer", "exclusiveMinimum": 0, "maximum": 4294967295},
+      "maxContentLength": {"default": 10000, "type": "integer", "minimum": 0, "maximum": 1000000},
+      "bodyFormat": {"default": "markdown", "type": "string", "enum": ["markdown", "text", "html", "auto"]},
+      "includeAttachmentText": {"default": true, "type": "boolean"},
+      "maxAttachmentTextChars": {"default": 100000, "type": "integer", "minimum": 0, "maximum": 1000000},
+      "includeHeaders": {"default": false, "type": "boolean"},
+      "uidValidity": {"type": "integer", "exclusiveMinimum": 0, "maximum": 4294967295}
+    }
+  },
+  "imap_download_attachment": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "required": ["uid", "filename"],
+    "additionalProperties": false,
+    "properties": {
+      "accountId": {"type": "string"},
+      "accountName": {"type": "string"},
+      "folder": {"default": "INBOX", "type": "string"},
+      "uid": {"type": "integer", "exclusiveMinimum": 0, "maximum": 4294967295},
+      "filename": {"type": "string"},
+      "uidValidity": {"type": "integer", "exclusiveMinimum": 0, "maximum": 4294967295}
+    }
+  },
+  "imap_set_read": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "required": ["uids", "read"],
+    "additionalProperties": false,
+    "properties": {
+      "accountId": {"type": "string"},
+      "accountName": {"type": "string"},
+      "folder": {"default": "INBOX", "type": "string"},
+      "uids": {"anyOf": [{"type": "integer", "exclusiveMinimum": 0, "maximum": 4294967295}, {"minItems": 1, "type": "array", "items": {"type": "integer", "exclusiveMinimum": 0, "maximum": 4294967295}, "maxItems": 5000, "uniqueItems": true}]},
+      "read": {"type": "boolean"},
+      "uidValidity": {"type": "integer", "exclusiveMinimum": 0, "maximum": 4294967295}
+    }
+  },
+  "imap_set_flag": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "required": ["uid", "flagged"],
+    "additionalProperties": false,
+    "properties": {
+      "accountId": {"type": "string"},
+      "accountName": {"type": "string"},
+      "folder": {"default": "INBOX", "type": "string"},
+      "uid": {"type": "integer", "exclusiveMinimum": 0, "maximum": 4294967295},
+      "flagged": {"type": "boolean"},
+      "uidValidity": {"type": "integer", "exclusiveMinimum": 0, "maximum": 4294967295}
+    }
+  },
+  "imap_set_keywords": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "required": ["uid", "keyword", "enabled"],
+    "additionalProperties": false,
+    "properties": {
+      "accountId": {"type": "string"},
+      "accountName": {"type": "string"},
+      "folder": {"default": "INBOX", "type": "string"},
+      "uid": {"type": "integer", "exclusiveMinimum": 0, "maximum": 4294967295},
+      "keyword": {"type": "string", "minLength": 1, "pattern": "^[^\\s\\\\(){%*\"\\]]+$"},
+      "enabled": {"type": "boolean"},
+      "uidValidity": {"type": "integer", "exclusiveMinimum": 0, "maximum": 4294967295}
+    }
+  },
+  "imap_delete_email": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "required": ["uid"],
+    "additionalProperties": false,
+    "properties": {
+      "accountId": {"type": "string"},
+      "accountName": {"type": "string"},
+      "folder": {"default": "INBOX", "type": "string"},
+      "uid": {"type": "integer", "exclusiveMinimum": 0, "maximum": 4294967295},
+      "uidValidity": {"type": "integer", "exclusiveMinimum": 0, "maximum": 4294967295}
+    }
+  },
+  "imap_move_email": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "required": ["uids", "targetFolder"],
+    "additionalProperties": false,
+    "properties": {
+      "accountId": {"type": "string"},
+      "accountName": {"type": "string"},
+      "folder": {"default": "INBOX", "type": "string"},
+      "uids": {"anyOf": [{"type": "integer", "exclusiveMinimum": 0, "maximum": 4294967295}, {"minItems": 1, "type": "array", "items": {"type": "integer", "exclusiveMinimum": 0, "maximum": 4294967295}, "maxItems": 5000, "uniqueItems": true}]},
+      "targetFolder": {"type": "string"},
+      "createDestinationIfMissing": {"type": "boolean", "default": false},
+      "uidValidity": {"type": "integer", "exclusiveMinimum": 0, "maximum": 4294967295}
+    }
+  },
+  "imap_bulk_delete": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "required": ["uids"],
+    "additionalProperties": false,
+    "properties": {
+      "accountId": {"type": "string"},
+      "accountName": {"type": "string"},
+      "folder": {"default": "INBOX", "type": "string"},
+      "uids": {"minItems": 1, "type": "array", "items": {"type": "integer", "exclusiveMinimum": 0, "maximum": 4294967295}, "maxItems": 5000, "uniqueItems": true},
+      "dryRun": {"default": false, "type": "boolean"},
+      "chunkSize": {"default": 50, "type": "integer", "exclusiveMinimum": 0, "maximum": 5000},
+      "uidValidity": {"type": "integer", "exclusiveMinimum": 0, "maximum": 4294967295}
+    }
+  },
+  "imap_send_email": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "required": ["to", "subject"],
+    "additionalProperties": false,
+    "properties": {
+      "accountId": {"type": "string"},
+      "accountName": {"type": "string"},
+      "from": {"type": "string"},
+      "to": {"anyOf": [{"type": "string"}, {"type": "array", "items": {"type": "string"}, "maxItems": 500}]},
+      "subject": {"type": "string"},
+      "text": {"type": "string"},
+      "html": {"type": "string"},
+      "cc": {"anyOf": [{"type": "string"}, {"type": "array", "items": {"type": "string"}, "maxItems": 500}]},
+      "bcc": {"anyOf": [{"type": "string"}, {"type": "array", "items": {"type": "string"}, "maxItems": 500}]},
+      "replyTo": {"type": "string"},
+      "attachments": {"type": "array", "items": {"type": "object", "properties": {"filename": {"type": "string"}, "content": {"type": "string"}, "contentType": {"type": "string"}, "contentDisposition": {"type": "string", "enum": ["attachment", "inline"]}, "cid": {"type": "string"}}, "required": ["filename", "content"], "additionalProperties": false}, "maxItems": 256},
+      "dryRun": {"default": false, "type": "boolean"}
+    }
+  },
+  "imap_save_draft": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "accountId": {"type": "string"},
+      "accountName": {"type": "string"},
+      "from": {"type": "string"},
+      "to": {"anyOf": [{"type": "string"}, {"type": "array", "items": {"type": "string"}, "maxItems": 500}]},
+      "subject": {"type": "string"},
+      "text": {"type": "string"},
+      "html": {"type": "string"},
+      "cc": {"anyOf": [{"type": "string"}, {"type": "array", "items": {"type": "string"}, "maxItems": 500}]},
+      "bcc": {"anyOf": [{"type": "string"}, {"type": "array", "items": {"type": "string"}, "maxItems": 500}]},
+      "replyTo": {"type": "string"},
+      "inReplyTo": {"type": "string"},
+      "references": {"anyOf": [{"type": "string"}, {"type": "array", "items": {"type": "string"}, "maxItems": 500}]},
+      "attachments": {"type": "array", "items": {"type": "object", "properties": {"filename": {"type": "string"}, "content": {"type": "string"}, "contentType": {"type": "string"}, "contentDisposition": {"type": "string", "enum": ["attachment", "inline"]}, "cid": {"type": "string"}}, "required": ["filename", "content"], "additionalProperties": false}, "maxItems": 256},
+      "folder": {"type": "string"}
+    }
+  },
+  "imap_reply_to_email": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "required": ["uid"],
+    "additionalProperties": false,
+    "properties": {
+      "accountId": {"type": "string"},
+      "accountName": {"type": "string"},
+      "from": {"type": "string"},
+      "folder": {"default": "INBOX", "type": "string"},
+      "uid": {"type": "integer", "exclusiveMinimum": 0, "maximum": 4294967295},
+      "text": {"type": "string"},
+      "html": {"type": "string"},
+      "replyAll": {"default": false, "type": "boolean"},
+      "bcc": {"anyOf": [{"type": "string"}, {"type": "array", "items": {"type": "string"}, "maxItems": 500}]},
+      "attachments": {"type": "array", "items": {"type": "object", "properties": {"filename": {"type": "string"}, "content": {"type": "string"}, "contentType": {"type": "string"}, "contentDisposition": {"type": "string", "enum": ["attachment", "inline"]}, "cid": {"type": "string"}}, "required": ["filename", "content"], "additionalProperties": false}, "maxItems": 256},
+      "uidValidity": {"type": "integer", "exclusiveMinimum": 0, "maximum": 4294967295}
+    }
+  },
+  "imap_forward_email": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "required": ["uid", "to"],
+    "additionalProperties": false,
+    "properties": {
+      "accountId": {"type": "string"},
+      "accountName": {"type": "string"},
+      "from": {"type": "string"},
+      "folder": {"default": "INBOX", "type": "string"},
+      "uid": {"type": "integer", "exclusiveMinimum": 0, "maximum": 4294967295},
+      "to": {"anyOf": [{"type": "string"}, {"type": "array", "items": {"type": "string"}, "maxItems": 500}]},
+      "text": {"type": "string"},
+      "bcc": {"anyOf": [{"type": "string"}, {"type": "array", "items": {"type": "string"}, "maxItems": 500}]},
+      "includeAttachments": {"default": true, "type": "boolean"},
+      "uidValidity": {"type": "integer", "exclusiveMinimum": 0, "maximum": 4294967295}
+    }
+  },
+  "imap_find_thread_messages": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "required": ["sourceFolder"],
+    "additionalProperties": false,
+    "properties": {
+      "accountId": {"type": "string"},
+      "accountName": {"type": "string"},
+      "sourceFolder": {"type": "string"},
+      "searchFolder": {"default": "INBOX", "type": "string"},
+      "searchReferences": {"type": "boolean", "default": true},
+      "includeBody": {"default": false, "type": "boolean"},
+      "bodyFormat": {"default": "markdown", "type": "string", "enum": ["markdown", "text", "html", "auto"]},
+      "bodyMaxLength": {"default": 10000, "type": "integer", "minimum": 0, "maximum": 1000000}
+    }
+  },
+  "imap_find_email_by_message_id": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "required": ["accountId", "messageId"],
+    "additionalProperties": false,
+    "properties": {
+      "accountId": {"type": "string"},
+      "messageId": {"type": "string"},
+      "folders": {"type": "array", "items": {"type": "string"}, "maxItems": 25}
+    }
+  },
+  "imap_list_folders": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "accountId": {"type": "string"},
+      "accountName": {"type": "string"}
+    }
+  },
+  "imap_folder_status": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "required": ["folder"],
+    "additionalProperties": false,
+    "properties": {
+      "accountId": {"type": "string"},
+      "accountName": {"type": "string"},
+      "folder": {"type": "string"}
+    }
+  },
+  "imap_create_folder": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "required": ["folder"],
+    "additionalProperties": false,
+    "properties": {
+      "accountId": {"type": "string"},
+      "accountName": {"type": "string"},
+      "folder": {"type": "string"}
+    }
+  },
+  "imap_get_unread_count": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "accountId": {"type": "string"},
+      "accountName": {"type": "string"},
+      "folders": {"type": "array", "items": {"type": "string"}, "maxItems": 256}
+    }
+  }
+}
